@@ -22,7 +22,8 @@
          Values can be -1 if a position is not supported. -->
     <integer-array name="config_alertSliderPositionValues">
         <item>1</item> <!-- POSITION_TOP -->
-        <item>2</item> <!-- POSITION_MIDDLE -->
+        <item>-1</item> <!-- POSITION_MIDDLE: no physical middle position; the
+                            tri-state component reports it only transiently -->
         <item>3</item> <!-- POSITION_BOTTOM -->
     </integer-array>
 

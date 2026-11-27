@@ -41,6 +41,13 @@ class KeyHandler(private val context: Context) : DeviceKeyHandler {
     private val executorService = Executors.newSingleThreadExecutor()
 
     private var wasMuted = false
+
+    // Last slider position we acted on. The tri-state hardware reports an
+    // intermediate "middle" value while the (physically two-position) slider
+    // is being wiggled, so key events can arrive without the position having
+    // actually changed. Remembering it lets us suppress those spurious HUDs.
+    @Volatile private var lastPosition = -1
+
     private val broadcastReceiver =
         object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
@@ -107,6 +114,16 @@ class KeyHandler(private val context: Context) : DeviceKeyHandler {
             packageContext.resources
                 .getIntArray(R.array.config_alertSliderPositionValues)
                 .indexOf(state)
+
+        // -1 means the value isn't mapped to a supported position (e.g. the
+        // transient middle state on this device). Also ignore events where the
+        // slider is still in the same position as before - wiggling the switch
+        // must not pop up the HUD again.
+        if (position == -1 || (!firstRun && position == lastPosition)) {
+            return
+        }
+
+        lastPosition = position
         handleMode(position, firstRun)
     }
 
